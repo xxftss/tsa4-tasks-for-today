@@ -1,0 +1,12 @@
+@extends('layouts.app')
+@section('title', $task->exists ? 'Edit task' : 'Create task')
+@section('content')
+<a class="back-link" href="{{ route('tasks.index', [], false) }}">← Back to tasks</a><div class="page-heading"><div><p class="eyebrow">{{ $task->exists ? 'MAKE AN ADJUSTMENT' : 'SOMETHING TO WORK ON' }}</p><h1>{{ $task->exists ? 'Edit task' : 'Create a task' }}<span class="dot">.</span></h1><p>{{ $task->exists ? 'Update the details or mark this task complete.' : 'Give your task a clear, specific title.' }}</p></div></div>
+<section class="panel form-panel">@if($errors->any())<p class="notice error" role="alert">Please correct the fields below.</p>@endif
+<form action="{{ $task->exists ? route('tasks.update', $task, false) : route('tasks.store', [], false) }}" method="POST" novalidate>@csrf @if($task->exists) @method('PUT') @endif
+<div class="field"><label for="title">Task title <span>Required</span></label><input id="title" name="title" type="text" value="{{ old('title', $task->title) }}" maxlength="255" @error('title') aria-invalid="true" aria-describedby="title-error" @enderror>@error('title')<p id="title-error" class="field-error" role="alert">{{ $message }}</p>@enderror<p class="help">Between 3 and 255 characters, on one line.</p></div>
+<div class="field"><label for="description">Description <span>Optional</span></label><textarea id="description" name="description" rows="5" maxlength="2000" @error('description') aria-invalid="true" @enderror>{{ old('description', $task->description) }}</textarea>@error('description')<p class="field-error" role="alert">{{ $message }}</p>@enderror</div>
+<div class="field"><label for="status">Status <span>Required</span></label><select id="status" name="status" @error('status') aria-invalid="true" @enderror><option value="pending" @selected(old('status', $task->status) === 'pending')>Pending</option><option value="done" @selected(old('status', $task->status) === 'done')>Done</option></select>@error('status')<p class="field-error" role="alert">{{ $message }}</p>@enderror
+@if($task->exists)<p class="help">Changing a pending task to done generates a completion email. Saving an already-done task keeps the existing notification count.</p>@endif</div>
+<div class="actions form-actions"><button class="button" type="submit">{{ $task->exists ? 'Save changes' : 'Create task' }}</button><a class="button secondary" href="{{ route('tasks.index', [], false) }}">Cancel</a></div></form></section>
+@endsection

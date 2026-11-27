@@ -1,0 +1,10 @@
+@extends('layouts.app')
+@section('title', 'Task list')
+@section('content')
+<div class="page-heading"><div><p class="eyebrow">YOUR SHARED WORKSPACE</p><h1>Tasks for today<span class="dot">.</span></h1><p>Keep the next step in sight.</p></div>@auth<a class="button" href="{{ route('tasks.create', [], false) }}">+ Create task</a>@else<a class="button secondary" href="{{ route('login', [], false) }}">Log in to manage tasks</a>@endauth</div>
+<div class="stats"><div><span>ACTIVE TASKS</span><strong>{{ $total }}</strong></div><div><span>PENDING</span><strong>{{ $pending }}</strong></div><div><span>DONE</span><strong>{{ $done }}</strong></div></div>
+<section class="panel"><div class="panel-heading"><h2>The task board</h2><span class="subtle">{{ $tasks->total() }} records</span></div><div class="table-scroll"><table><caption class="sr-only">Active tasks and their current status</caption><thead><tr><th>ID</th><th>Task</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+@forelse($tasks as $task)<tr><td class="subtle">{{ str_pad($task->id, 2, '0', STR_PAD_LEFT) }}</td><td><a class="task-title" href="{{ route('tasks.show', $task, false) }}">{{ $task->title }}</a><p class="task-description">{{ \Illuminate\Support\Str::limit($task->description, 100) }}</p></td><td><span @class(['badge', 'done' => $task->status === 'done'])>{{ ucfirst($task->status) }}</span></td><td><div class="row-actions"><a href="{{ route('tasks.show', $task, false) }}">View</a>@auth<a href="{{ route('tasks.edit', $task, false) }}">Edit</a><form method="POST" action="{{ route('tasks.destroy', $task, false) }}" data-confirm="Archive this task? It will disappear from the active list, while its database record is kept.">@csrf @method('DELETE')<button type="submit" class="text-button danger">Archive</button></form>@endauth</div></td></tr>
+@empty<tr><td colspan="4"><div class="empty"><h3>A clear board.</h3><p>No active tasks. @auth Create a task to get started. @else Log in to create the first task. @endauth</p></div></td></tr>@endforelse
+</tbody></table></div>@include('components.pagination', ['paginator' => $tasks])</section>
+@endsection

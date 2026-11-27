@@ -1,0 +1,5 @@
+@extends('layouts.app')
+@section('title', $task->title)
+@section('content')
+<a class="back-link" href="{{ route('tasks.index', [], false) }}">← Back to tasks</a><div class="page-heading"><div><p class="eyebrow">TASK #{{ $task->id }}</p><h1>{{ $task->title }}</h1></div><span @class(['badge', 'done' => $task->status === 'done'])>{{ ucfirst($task->status) }}</span></div><section class="panel detail-panel"><h2>Description</h2><p class="preserve-lines">{{ $task->description ?: 'No description was added.' }}</p><dl class="metadata"><div><dt>Created</dt><dd>{{ $task->created_at->format('M j, Y · g:i A') }}</dd></div><div><dt>Last updated</dt><dd>{{ $task->updated_at->format('M j, Y · g:i A') }}</dd></div></dl>@auth<div class="actions"><a class="button" href="{{ route('tasks.edit', $task, false) }}">Edit task</a><form method="POST" action="{{ route('tasks.destroy', $task, false) }}" data-confirm="Archive this task and remove it from the active list?">@csrf @method('DELETE')<button class="button secondary danger" type="submit">Archive task</button></form></div>@endauth</section>
+@endsection
