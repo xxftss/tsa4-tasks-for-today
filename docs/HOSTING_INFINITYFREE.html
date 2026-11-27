@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HOSTING_INFINITYFREE</title><style>:root{--ink:#192538;--blue:#284da4;--line:#dde4ef}*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:var(--ink);font:16px/1.7 'Segoe UI',Arial,sans-serif}main{max-width:940px;margin:30px auto;padding:38px 46px;background:white;border:1px solid var(--line);border-radius:12px}h1{font-size:34px;line-height:1.2;margin-top:0}h2{margin:40px 0 14px;font-size:24px;border-top:1px solid var(--line);padding-top:25px;scroll-margin-top:20px}h3{font-size:19px}a{color:var(--blue)}code{font:13px Consolas,monospace;background:#eef2f8;padding:2px 4px;border-radius:3px;overflow-wrap:anywhere}pre{position:relative;background:#192538;color:#edf3ff;padding:45px 18px 18px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.7}pre code{background:none;padding:0;color:inherit}button{position:absolute;right:10px;top:9px;color:white;background:#334b70;border:1px solid #657da0;border-radius:4px;padding:5px 10px;cursor:pointer}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px;border:1px solid var(--line);text-align:left;vertical-align:top}th{background:#eef2f8}li{margin:6px 0}blockquote{margin-left:0;padding-left:18px;border-left:3px solid var(--line)}.label{font-size:11px;letter-spacing:2px;color:#65758d;font-weight:bold}nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:25px;font-size:13px}@media(max-width:650px){main{margin:12px;padding:24px 18px}h1{font-size:28px}h2{font-size:22px}table{display:block;overflow:auto}}@media print{body,main{background:white}main{border:0;padding:0;margin:0;max-width:none}button,nav{display:none}pre{background:#eee;color:black;padding:12px;font-size:10px}h2{break-after:avoid}a{color:black}}</style></head><body><main><p class="label">IT0049 · TSA4 · WINDOWS POWERSHELL</p><nav><a href="../START_HERE.html">Start here</a><a href="../README.html">Project README</a><a href="GITHUB.html">GitHub</a><a href="HOSTING_INFINITYFREE.html">Hosting</a><a href="SCREENSHOTS.html">Screenshots</a></nav><h1>InfinityFree hosting walkthrough</h1>
+<p>Finish local setup, tests and manual demonstrations first. Use a fresh site/subdomain so earlier coursework remains available. The host provides no terminal for Artisan; prepare files and export locally.</p>
+<h2>Database</h2>
+<p>Open InfinityFree → your hosting account → Control Panel → MySQL Databases. Create a NEW empty database with suffix tsa4. Privately copy its full database name, MySQL username, hostname and hosting-account password. The hostname is not localhost; the hosting-account password may differ from the dashboard login password.</p>
+<p>Register a local account before export if you want to use it on hosting, or register a new account after deployment. In the project terminal:</p>
+<pre><code class="language-powershell">php artisan app:export-mysql
+</code></pre>
+<p>The private output is database/exports/tsa4-private.sql. It contains account password hashes and current task/archive/completion records. Password-reset tokens are omitted. Do not publish this file or place it under public/.</p>
+<p>Open hosting phpMyAdmin → select the new database → Import → choose tsa4-private.sql → Import/Go. Confirm users, password_reset_tokens, tasks and task_completions exist. Import only once into an empty database. The export deliberately does not drop tables and is not an update strategy for an existing site.</p>
+<h2>Production copy</h2>
+<p>In the local project folder:</p>
+<pre><code class="language-powershell">composer install --no-dev
+composer dump-autoload --no-dev
+php artisan optimize:clear
+php tools/package.php hosting
+php artisan key:generate --show
+</code></pre>
+<p>Use the portable Composer prefix from START_HERE if composer is not on PATH. Do not add -o: optimize-autoloader is deliberately false to keep the classmap below the host&#39;s PHP file limit. Fix any oversized-file warning before upload.</p>
+<p>Open the printed tsa4-hosting-... output folder NEXT TO your project. Its host-only .env starts with placeholders. Fill these privately:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>APP_KEY</td>
+<td>Complete new base64 key printed above</td>
+</tr>
+<tr>
+<td>APP_URL and ASSET_URL</td>
+<td>Your exact active domain and scheme</td>
+</tr>
+<tr>
+<td>DB_HOST</td>
+<td>Host&#39;s MySQL hostname</td>
+</tr>
+<tr>
+<td>DB_DATABASE</td>
+<td>Full prefixed database name</td>
+</tr>
+<tr>
+<td>DB_USERNAME</td>
+<td>MySQL username</td>
+</tr>
+<tr>
+<td>DB_PASSWORD</td>
+<td>Hosting-account password, inside the supplied quotes</td>
+</tr>
+<tr>
+<td>TASK_COMPLETED_RECIPIENT</td>
+<td>Valid test address, e.g. <a href="mailto:teacher@example.test">teacher@example.test</a> for log mode</td>
+</tr>
+<tr>
+<td>STUDENT_NAME and STUDENT_SECTION</td>
+<td>Your student details</td>
+</tr>
+</tbody></table>
+<p>Keep APP_ENV=production, APP_DEBUG=false, SESSION_DRIVER=file, CACHE_STORE=file, QUEUE_CONNECTION=sync, MAIL_MAILER=log and LOG_LEVEL=debug. The log mail driver writes at debug level, while APP_DEBUG remains false to hide application error details from visitors.</p>
+<p>The template sets SESSION_SECURE_COOKIE=true for HTTPS. Enable the free SSL certificate first. For temporary HTTP testing only, set secure cookies false and use HTTP URLs; restore HTTPS and secure cookies before sharing. Save the new .env and keep it out of GitHub/screenshots. key:generate --show does not replace your local key.</p>
+<h2>FTP upload</h2>
+<p>Use an approved FTP client such as FileZilla Client, using the account&#39;s FTP Details (hostname, username, hosting-account password and port 21). Open the htdocs assigned to this specific domain; additional domains can have their own domain/htdocs directory.</p>
+<ol>
+<li>Upload the supplied hosting root .htaccess FIRST into htdocs.</li>
+<li>Upload all CONTENTS of the hosting output folder into htdocs, including vendor and .env. Do not upload the enclosing tsa4-hosting folder.</li>
+<li>Preserve public/index.php and public/.htaccess. Keep storage/framework directories and bootstrap/cache so Laravel can write runtime files.</li>
+<li>Check FTP failed transfers and retry them. You should directly see app, bootstrap, config, database, public, resources, routes, storage, vendor and .env under htdocs.</li>
+<li>Remove only an unused default placeholder index page on this fresh site if it intercepts the root URL.</li>
+</ol>
+<p>The root rewrite sends requests through public, and public/.htaccess routes them to Laravel. No npm server, storage symlink, queue worker or remote Artisan command is needed.</p>
+<h2>Online verification</h2>
+<p>Test Welcome, Task List, Profile and About logged out. Confirm /tasks/create requires login. Register/log in, create a task, reject invalid input, edit pending to done and open Notifications. View email must show its content. Save the same task as done again; the count must stay unchanged. Privately inspect storage/logs/laravel.log through FTP to confirm the actual generated message. Archive a task and confirm it disappears.</p>
+<p>Check /.env and /storage/logs/laravel.log return an error such as 404/403 and never display their contents. If secrets are readable, remove the site from public access and fix routing before sharing. Keep the hosted URL and screenshots without credentials.</p>
+<p>Restore local development tools with <code>composer install</code> after preparing production dependencies.</p>
+<h2>Common issues</h2>
+<ul>
+<li>500 error: inspect the private log; check PHP requirements, host-only .env, missing vendor files and writable storage/bootstrap/cache. Keep online APP_DEBUG=false.</li>
+<li>Login loops: check session-directory writes, active HTTPS, secure-cookie setting and saved .env.</li>
+<li>Database error: check the exact hostname, full prefixed database/user and hosting-account password.</li>
+<li>CSS missing: check public/css/app.css, root rewrite and domain/HTTPS values.</li>
+<li>Missing class: inspect FTP failures and oversized PHP files; regenerate a non-optimized autoloader locally.</li>
+<li>No generated log email: check MAIL_MAILER=log and LOG_LEVEL=debug, and exclude local config caches from upload.</li>
+<li>Local and hosted records differ: local SQLite and hosted MySQL are independent; they do not automatically synchronize.</li>
+</ul>
+<p>Official reference: <a href="https://forum.infinityfree.com/t/how-to-install-a-laravel-site-on-infinityfree/118578">https://forum.infinityfree.com/t/how-to-install-a-laravel-site-on-infinityfree/118578</a></p>
+</main><script>document.querySelectorAll('pre').forEach(pre=>{const button=document.createElement('button');button.type='button';button.textContent='Copy';button.onclick=async()=>{const text=pre.querySelector('code').textContent;try{await navigator.clipboard.writeText(text);button.textContent='Copied'}catch{const range=document.createRange();range.selectNodeContents(pre.querySelector('code'));const s=window.getSelection();s.removeAllRanges();s.addRange(range);button.textContent='Press Ctrl+C'}};pre.appendChild(button)});</script></body></html>

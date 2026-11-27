@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>REQUIREMENTS</title><style>:root{--ink:#192538;--blue:#284da4;--line:#dde4ef}*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:var(--ink);font:16px/1.7 'Segoe UI',Arial,sans-serif}main{max-width:940px;margin:30px auto;padding:38px 46px;background:white;border:1px solid var(--line);border-radius:12px}h1{font-size:34px;line-height:1.2;margin-top:0}h2{margin:40px 0 14px;font-size:24px;border-top:1px solid var(--line);padding-top:25px;scroll-margin-top:20px}h3{font-size:19px}a{color:var(--blue)}code{font:13px Consolas,monospace;background:#eef2f8;padding:2px 4px;border-radius:3px;overflow-wrap:anywhere}pre{position:relative;background:#192538;color:#edf3ff;padding:45px 18px 18px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.7}pre code{background:none;padding:0;color:inherit}button{position:absolute;right:10px;top:9px;color:white;background:#334b70;border:1px solid #657da0;border-radius:4px;padding:5px 10px;cursor:pointer}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px;border:1px solid var(--line);text-align:left;vertical-align:top}th{background:#eef2f8}li{margin:6px 0}blockquote{margin-left:0;padding-left:18px;border-left:3px solid var(--line)}.label{font-size:11px;letter-spacing:2px;color:#65758d;font-weight:bold}nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:25px;font-size:13px}@media(max-width:650px){main{margin:12px;padding:24px 18px}h1{font-size:28px}h2{font-size:22px}table{display:block;overflow:auto}}@media print{body,main{background:white}main{border:0;padding:0;margin:0;max-width:none}button,nav{display:none}pre{background:#eee;color:black;padding:12px;font-size:10px}h2{break-after:avoid}a{color:black}}</style></head><body><main><p class="label">IT0049 · TSA4 · WINDOWS POWERSHELL</p><nav><a href="../START_HERE.html">Start here</a><a href="../README.html">Project README</a><a href="GITHUB.html">GitHub</a><a href="HOSTING_INFINITYFREE.html">Hosting</a><a href="SCREENSHOTS.html">Screenshots</a></nav><h1>TSA4 requirements</h1>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Implementation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Full CRUD</td>
+<td>TaskController and tasks views</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td>Shared TaskRequest and field errors/old input</td>
+</tr>
+<tr>
+<td>is_archived soft deletion</td>
+<td>Boolean migration, active scope and archive update</td>
+</tr>
+<tr>
+<td>Breeze auth</td>
+<td>Official vendor Blade backend installed by tools/setup.php</td>
+</tr>
+<tr>
+<td>Public Welcome, Task List, Profile, About</td>
+<td>Public routes in web.php</td>
+</tr>
+<tr>
+<td>Authenticated management</td>
+<td>Auth middleware on every management endpoint</td>
+</tr>
+<tr>
+<td>Mailable and Blade email</td>
+<td>TaskCompleted and emails/task-completed</td>
+</tr>
+<tr>
+<td>Email on status change</td>
+<td>UpdateTask compares persisted status and invokes Mail facade</td>
+</tr>
+<tr>
+<td>No repeat when already done</td>
+<td>Re-read/row lock, plus repeated/stale update tests</td>
+</tr>
+<tr>
+<td>Configured recipient and safe driver</td>
+<td>TASK_COMPLETED_RECIPIENT and default log mail</td>
+</tr>
+<tr>
+<td>Visible verification</td>
+<td>Actual private log plus authenticated Notifications/history</td>
+</tr>
+<tr>
+<td>Raw source and database source</td>
+<td>Finished GitHub package, migrations and seeders</td>
+</tr>
+<tr>
+<td>Setup/mail documentation and hosted copy</td>
+<td>README, START_HERE and hosting guide</td>
+</tr>
+</tbody></table>
+<p>Only TSA4 was attached. The earlier task foundation is reconstructed with three previously shown example tasks and the fields needed for this assessment. If separate TSA2/TSA3 instructions require extra records/fields, adjust them before submission.</p>
+</main><script>document.querySelectorAll('pre').forEach(pre=>{const button=document.createElement('button');button.type='button';button.textContent='Copy';button.onclick=async()=>{const text=pre.querySelector('code').textContent;try{await navigator.clipboard.writeText(text);button.textContent='Copied'}catch{const range=document.createRange();range.selectNodeContents(pre.querySelector('code'));const s=window.getSelection();s.removeAllRanges();s.addRange(range);button.textContent='Press Ctrl+C'}};pre.appendChild(button)});</script></body></html>

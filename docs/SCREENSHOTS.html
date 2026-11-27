@@ -1,0 +1,72 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SCREENSHOTS</title><style>:root{--ink:#192538;--blue:#284da4;--line:#dde4ef}*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:var(--ink);font:16px/1.7 'Segoe UI',Arial,sans-serif}main{max-width:940px;margin:30px auto;padding:38px 46px;background:white;border:1px solid var(--line);border-radius:12px}h1{font-size:34px;line-height:1.2;margin-top:0}h2{margin:40px 0 14px;font-size:24px;border-top:1px solid var(--line);padding-top:25px;scroll-margin-top:20px}h3{font-size:19px}a{color:var(--blue)}code{font:13px Consolas,monospace;background:#eef2f8;padding:2px 4px;border-radius:3px;overflow-wrap:anywhere}pre{position:relative;background:#192538;color:#edf3ff;padding:45px 18px 18px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.7}pre code{background:none;padding:0;color:inherit}button{position:absolute;right:10px;top:9px;color:white;background:#334b70;border:1px solid #657da0;border-radius:4px;padding:5px 10px;cursor:pointer}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px;border:1px solid var(--line);text-align:left;vertical-align:top}th{background:#eef2f8}li{margin:6px 0}blockquote{margin-left:0;padding-left:18px;border-left:3px solid var(--line)}.label{font-size:11px;letter-spacing:2px;color:#65758d;font-weight:bold}nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:25px;font-size:13px}@media(max-width:650px){main{margin:12px;padding:24px 18px}h1{font-size:28px}h2{font-size:22px}table{display:block;overflow:auto}}@media print{body,main{background:white}main{border:0;padding:0;margin:0;max-width:none}button,nav{display:none}pre{background:#eee;color:black;padding:12px;font-size:10px}h2{break-after:avoid}a{color:black}}</style></head><body><main><p class="label">IT0049 · TSA4 · WINDOWS POWERSHELL</p><nav><a href="../START_HERE.html">Start here</a><a href="../README.html">Project README</a><a href="GITHUB.html">GitHub</a><a href="HOSTING_INFINITYFREE.html">Hosting</a><a href="SCREENSHOTS.html">Screenshots</a></nav><h1>Suggested screenshots</h1>
+<p>The handout requires a raw-source GitHub link and a live hosted link. This is a suggested supporting checklist, not a teacher-specified screenshot count. Use Windows+Shift+S → Paint → Ctrl+V → Save as PNG. Keep browser URLs visible and save evidence outside the source project.</p>
+<table>
+<thead>
+<tr>
+<th>Capture</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>01 Tools</td>
+<td>PHP and Composer versions</td>
+</tr>
+<tr>
+<td>02 Setup</td>
+<td>Official Breeze setup and successful migrations</td>
+</tr>
+<tr>
+<td>03 Tests</td>
+<td>Passing feature-test summary</td>
+</tr>
+<tr>
+<td>04 Public pages</td>
+<td>Task list, public Profile and About while logged out</td>
+</tr>
+<tr>
+<td>05 Guest restriction</td>
+<td>Login after trying /tasks/create</td>
+</tr>
+<tr>
+<td>06 Validation</td>
+<td>Empty title error and retained description</td>
+</tr>
+<tr>
+<td>07 Create</td>
+<td>Newly created pending task</td>
+</tr>
+<tr>
+<td>08 Edit</td>
+<td>Saved fields already populated</td>
+</tr>
+<tr>
+<td>09 Completion</td>
+<td>Pending-to-done success</td>
+</tr>
+<tr>
+<td>10 Email</td>
+<td>Notifications entry and rendered View email</td>
+</tr>
+<tr>
+<td>11 No repeat</td>
+<td>Same notification count after saving done again</td>
+</tr>
+<tr>
+<td>12 Private log</td>
+<td>Only the task-completed message, excluding reset links/tokens</td>
+</tr>
+<tr>
+<td>13 Archive</td>
+<td>Task disappears; optional database-viewer proof of is_archived=1</td>
+</tr>
+<tr>
+<td>14 GitHub</td>
+<td>Raw source folders, generated auth source and composer.lock</td>
+</tr>
+<tr>
+<td>15 Hosted</td>
+<td>Real domain and successful task/email workflow</td>
+</tr>
+</tbody></table>
+<p>Automated tests also verify the archived row still exists. An approved SQLite viewer can inspect database/database.sqlite with <code>SELECT id,title,status,is_archived FROM tasks;</code>. Never screenshot .env, credentials or password-reset links.</p>
+</main><script>document.querySelectorAll('pre').forEach(pre=>{const button=document.createElement('button');button.type='button';button.textContent='Copy';button.onclick=async()=>{const text=pre.querySelector('code').textContent;try{await navigator.clipboard.writeText(text);button.textContent='Copied'}catch{const range=document.createRange();range.selectNodeContents(pre.querySelector('code'));const s=window.getSelection();s.removeAllRanges();s.addRange(range);button.textContent='Press Ctrl+C'}};pre.appendChild(button)});</script></body></html>

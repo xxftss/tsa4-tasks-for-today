@@ -1,0 +1,50 @@
+{
+    "package": "laravel/breeze",
+    "version": "v2.4.2",
+    "files": {
+        "app/Http/Controllers/Auth/AuthenticatedSessionController.php": {
+            "sha256": "aaea7217b1eeeaa061b07c4e820d995fe180e6816e5866a62295c2f6f0c12f4b",
+            "matches_vendor_stub": true
+        },
+        "app/Http/Controllers/Auth/ConfirmablePasswordController.php": {
+            "sha256": "7322ce4e2ccdf76d1583cd84d27f5708436ffc91d7d00ee7abbde40f3e403ba7",
+            "matches_vendor_stub": true
+        },
+        "app/Http/Controllers/Auth/EmailVerificationNotificationController.php": {
+            "sha256": "24d5704b7534ad365800a33e7c537bf63467f1271c4bc801b351c8a05a77e5b9",
+            "matches_vendor_stub": true
+        },
+        "app/Http/Controllers/Auth/EmailVerificationPromptController.php": {
+            "sha256": "6b5b4b75fc25c43c1b31106f63f7b1f854b729527b2f5c067f122f4857f85e3a",
+            "matches_vendor_stub": true
+        },
+        "app/Http/Controllers/Auth/NewPasswordController.php": {
+            "sha256": "64300ff2989baeb1924c6b0d698cdcd189796ed45d5b14135a03c4607e4007af",
+            "matches_vendor_stub": true
+        },
+        "app/Http/Controllers/Auth/PasswordController.php": {
+            "sha256": "81f68e0aa74f66038082364499dde9a1b1d93ca961448bd8b46bc77aa17117fd",
+            "matches_vendor_stub": true
+        },
+        "app/Http/Controllers/Auth/PasswordResetLinkController.php": {
+            "sha256": "82a07fee8b04223bf3587e5d3458de77275335104efa304aaf9e4a2dad1dea8c",
+            "matches_vendor_stub": true
+        },
+        "app/Http/Controllers/Auth/RegisteredUserController.php": {
+            "sha256": "3ff4b60d65feaea37daff2f0de9f6be3cf381c941c4ae04a5ac4657637cfdd4e",
+            "matches_vendor_stub": true
+        },
+        "app/Http/Controllers/Auth/VerifyEmailController.php": {
+            "sha256": "5f6080a239709740135d9138085ceb1857c5570a0fea35e62c976fc90929631e",
+            "matches_vendor_stub": true
+        },
+        "app/Http/Requests/Auth/LoginRequest.php": {
+            "sha256": "d64740bf9748fcd0b33a14d72aa42ec2868f2579746b3e1701426006c7eaa6a3",
+            "matches_vendor_stub": true
+        },
+        "routes/auth.php": {
+            "sha256": "ae97a0c4ed28bd79ac0ff8c3a11539489518e1da4f17a3cf7a2b606b96dfd765",
+            "matches_vendor_stub": true
+        }
+    }
+}

@@ -1,0 +1,147 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TSA4 Setup Guide</title><style>:root{--ink:#192538;--blue:#284da4;--line:#dde4ef}*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:var(--ink);font:16px/1.7 'Segoe UI',Arial,sans-serif}main{max-width:940px;margin:30px auto;padding:38px 46px;background:white;border:1px solid var(--line);border-radius:12px}h1{font-size:34px;line-height:1.2;margin-top:0}h2{margin:40px 0 14px;font-size:24px;border-top:1px solid var(--line);padding-top:25px;scroll-margin-top:20px}h3{font-size:19px}a{color:var(--blue)}code{font:13px Consolas,monospace;background:#eef2f8;padding:2px 4px;border-radius:3px;overflow-wrap:anywhere}pre{position:relative;background:#192538;color:#edf3ff;padding:45px 18px 18px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.7}pre code{background:none;padding:0;color:inherit}button{position:absolute;right:10px;top:9px;color:white;background:#334b70;border:1px solid #657da0;border-radius:4px;padding:5px 10px;cursor:pointer}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px;border:1px solid var(--line);text-align:left;vertical-align:top}th{background:#eef2f8}li{margin:6px 0}blockquote{margin-left:0;padding-left:18px;border-left:3px solid var(--line)}.label{font-size:11px;letter-spacing:2px;color:#65758d;font-weight:bold}nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:25px;font-size:13px}@media(max-width:650px){main{margin:12px;padding:24px 18px}h1{font-size:28px}h2{font-size:22px}table{display:block;overflow:auto}}@media print{body,main{background:white}main{border:0;padding:0;margin:0;max-width:none}button,nav{display:none}pre{background:#eee;color:black;padding:12px;font-size:10px}h2{break-after:avoid}a{color:black}}</style></head><body><main><p class="label">IT0049 · TSA4 · WINDOWS POWERSHELL</p><nav><a href="START_HERE.html">Start here</a><a href="README.html">Project README</a><a href="docs/GITHUB.html">GitHub</a><a href="docs/HOSTING_INFINITYFREE.html">Hosting</a><a href="docs/SCREENSHOTS.html">Screenshots</a></nav><h1>TSA4 from download to submission</h1>
+<p>This is the new Tasks for Today project for your own Windows PC. The ZIP contains the Laravel application source and setup tools. Composer installs its dependencies, and setup imports the official Breeze authentication backend into your project. Open this guide in a browser using START_HERE.html.</p>
+<p>Use a fresh folder for this assessment. Your earlier POS project can stay where it is.</p>
+<h2>1. Extract and open PowerShell</h2>
+<p>Download IT0049_TSA4_Tasks_For_Today.zip to Downloads. Right-click it → Extract All. Open the extracted folder; it must directly contain artisan, composer.json, app, tools and this guide.</p>
+<p>Open PowerShell and run:</p>
+<pre><code class="language-powershell">$tsa4Project = &quot;$env:USERPROFILE\Downloads\IT0049_TSA4_Tasks_For_Today&quot;
+Test-Path &quot;$tsa4Project\artisan&quot;
+</code></pre>
+<p>The result must be True. If you extracted elsewhere, replace the quoted path with the actual folder location from File Explorer&#39;s address bar. Keep the quotes. Then:</p>
+<pre><code class="language-powershell">Set-Location $tsa4Project
+php -v
+composer --version
+git --version
+</code></pre>
+<p>PHP must be 8.2 or later. Git is optional for the browser-upload method. Since this is your own PC, check what is already installed before installing anything again.</p>
+<h2>2. Fix missing tools only if necessary</h2>
+<p>If php is not recognized but XAMPP is installed at the familiar location:</p>
+<pre><code class="language-powershell">Test-Path &quot;C:\xampp\php\php.exe&quot;
+$env:Path = &quot;C:\xampp\php;&quot; + $env:Path
+php -v
+</code></pre>
+<p>If PHP is missing completely, install an approved PHP/XAMPP build before continuing. The application targets PHP 8.2–8.5.</p>
+<p>Check extensions:</p>
+<pre><code class="language-powershell">php tools/check-requirements.php
+</code></pre>
+<p>If XAMPP&#39;s needed extensions are disabled, make a personal PHP configuration:</p>
+<pre><code class="language-powershell">New-Item -ItemType Directory -Path &quot;$env:USERPROFILE\LaravelTools&quot; -Force
+php tools/configure-windows-php.php &quot;$env:USERPROFILE\LaravelTools&quot;
+$env:PHPRC = &quot;$env:USERPROFILE\LaravelTools&quot;
+php --ini
+php tools/check-requirements.php
+</code></pre>
+<p>If a DLL is missing, use extensions matching your PHP build; do not download arbitrary DLL versions. Repeat PHPRC in each new terminal if you use this personal configuration.</p>
+<p>If composer is not recognized, download the official portable file:</p>
+<pre><code class="language-powershell">New-Item -ItemType Directory -Path &quot;$env:USERPROFILE\LaravelTools&quot; -Force
+Invoke-WebRequest -Uri &quot;https://getcomposer.org/download/latest-stable/composer.phar&quot; -OutFile &quot;$env:USERPROFILE\LaravelTools\composer.phar&quot;
+php &quot;$env:USERPROFILE\LaravelTools\composer.phar&quot; --version
+</code></pre>
+<p>For EVERY composer command later in this guide, replace the word composer with this prefix when using the portable file:</p>
+<pre><code class="language-powershell">php &quot;$env:USERPROFILE\LaravelTools\composer.phar&quot;
+</code></pre>
+<p>For example, portable installation is <code>php &quot;$env:USERPROFILE\LaravelTools\composer.phar&quot; install</code>.</p>
+<h2>3. Install and initialize</h2>
+<p>Run each line separately and stop if a command fails:</p>
+<pre><code class="language-powershell">composer install
+php tools/setup.php
+php artisan test
+</code></pre>
+<p>Wait for Composer to finish. Setup imports Breeze&#39;s official auth controllers, LoginRequest and routes from the installed package while keeping this project&#39;s views. It creates your environment, application key, SQLite database and three starter tasks. The test suite should pass before you upload.</p>
+<p>This is already the app skeleton. You do not need a separate composer create-project command or files from the old POS project. No npm build is needed for these pages.</p>
+<p>The preparation environment had no PHP runtime or unrestricted dependency downloads; only structural checks were possible there. Do not treat the tests as passed until you run them on your PC. Keep the full error if setup or a test fails.</p>
+<h2>4. Personalize your profile and mail recipient</h2>
+<pre><code class="language-powershell">notepad .env
+</code></pre>
+<p>Set STUDENT_NAME and STUDENT_SECTION to your details. The name defaults to Dhave Henley Munar; fill your actual section. Keep these safe mail settings for the required demonstration:</p>
+<pre><code class="language-dotenv">MAIL_MAILER=log
+LOG_CHANNEL=single
+LOG_LEVEL=debug
+TASK_COMPLETED_RECIPIENT=teacher@example.test
+</code></pre>
+<p>The recipient is configured but receives no real inbox email in log mode. The app writes the generated message to storage/logs/laravel.log. APP_DEBUG=true is for your local development environment; the separate host template uses false.</p>
+<p>Save and close Notepad, then:</p>
+<pre><code class="language-powershell">php artisan optimize:clear
+php artisan serve --host=127.0.0.1 --port=8000
+</code></pre>
+<p>Leave this terminal running. Open <a href="http://127.0.0.1:8000">http://127.0.0.1:8000</a>.</p>
+<h2>5. Check public pages and guest restrictions</h2>
+<p>While logged out, open Welcome, Task List, Profile and About. The Task List starts with Buy groceries, Submit report and Fix login bug. Two are pending and one is done.</p>
+<p>Visit <a href="http://127.0.0.1:8000/tasks/create">http://127.0.0.1:8000/tasks/create</a> while logged out. You should be sent to Log in. Management routes also enforce login on the server; hiding buttons is not their only protection.</p>
+<p>Register your own account using Create an account. Use a password of at least eight characters and matching confirmation. No default public password is provided. Once logged in, Create task, Edit, Archive and Notifications are available.</p>
+<h2>6. Demonstrate create, validation and update</h2>
+<ol>
+<li>Click Create task. Leave the title empty, write a description and submit. You should see a title error while your description remains.</li>
+<li>Enter title Prepare TSA4 demonstration, description Test the complete workflow, and status Pending. Create it. Confirm the new row appears.</li>
+<li>Click Edit on that row. The saved title, description and status must already be filled in.</li>
+<li>Change its description and save while keeping Pending. There should be no completion email yet.</li>
+<li>Edit it again and change status to Done. Save. You should get a completion-email success message.</li>
+</ol>
+<h2>7. Demonstrate the email and no-repeat rule</h2>
+<ol>
+<li>Open Notifications. There should be one new completion entry. Click View email to see its rendered content.</li>
+<li>Go back and edit the SAME done task. Change its description, leave status Done and save again.</li>
+<li>Reopen Notifications. The count must stay the same.</li>
+<li>Open the actual generated message in the private local log. Open a SECOND PowerShell in the project folder (repeat PATH/PHPRC if you used them), then:</li>
+</ol>
+<pre><code class="language-powershell">notepad storage\logs\laravel.log
+</code></pre>
+<p>Search for the subject <code>Task completed: Prepare TSA4 demonstration</code>. Capture only the completion-message area for evidence; exclude passwords, reset links and unrelated logs. Log mode generates email without contacting an inbox. The authenticated history supplements this actual Mail-facade/log demonstration.</p>
+<p>A done task reopened to pending and later completed again is a new transition and generates one new message. Creating a task already done does not trigger the update notification. See README for the transition table.</p>
+<h2>8. Demonstrate archival deletion</h2>
+<p>Archive a task and accept the confirmation. It should disappear from the active list. Its database row remains with is_archived=1; automated tests check both facts. Refresh to confirm it stays hidden. Archived task detail/edit URLs should return 404.</p>
+<p>Sign out and confirm the public pages remain accessible while management actions require login again.</p>
+<h2>9. Save evidence</h2>
+<p>Use Windows+Shift+S, paste into Paint with Ctrl+V, and save PNG files in your private evidence folder. Keep the browser URL visible. Suggested screenshots:</p>
+<ul>
+<li>PHP/Composer versions and successful setup/migrations.</li>
+<li>Passing feature-test summary.</li>
+<li>Public task list and guest redirected to login.</li>
+<li>Validation errors, newly created task and prefilled edit form.</li>
+<li>Pending-to-done success, Notifications entry and View email.</li>
+<li>Unchanged notification count after saving done again.</li>
+<li>The task-completed portion of the private log.</li>
+<li>Archived task removed from the list.</li>
+<li>GitHub raw source and the working hosted URL.</li>
+</ul>
+<p>These are suggested evidence, not an invented teacher-required screenshot count. The handout requests two submission links. See docs/SCREENSHOTS.md for a named checklist.</p>
+<h2>10. Upload the finished source to GitHub</h2>
+<p>Use the second terminal inside this project (or stop the server with Ctrl+C). Run:</p>
+<pre><code class="language-powershell">php tools/package.php github
+</code></pre>
+<p>The output folder is NEXT TO your project and starts with tsa4-github-. The helper requires composer.lock and the installed Breeze source, and excludes .env, dependencies, private SQLite/SQL and logs.</p>
+<ol>
+<li>Open GitHub → New repository. Name it tsa4-tasks-for-today and create it.</li>
+<li>Select uploading an existing file.</li>
+<li>Open the helper&#39;s printed output folder → browser-batches → Batch-01.</li>
+<li>Enable Hidden items in File Explorer. Select everything INSIDE Batch-01 and drag those contents onto GitHub. Commit changes.</li>
+<li>Repeat for Batch-02 and any remaining batch, always into the repository root. Do not upload Batch-01 itself.</li>
+<li>Check app, bootstrap, config, database, public, resources, routes, storage, tests, tools, artisan, composer.json and composer.lock are present. Confirm routes/auth.php and app/Http/Controllers/Auth exist. Include .gitignore and .env.example.</li>
+<li>Save the repository URL. If private, share access with the assessor.</li>
+</ol>
+<p>See docs/GITHUB.md for the Git command-line alternative. Submit the raw source files, rather than only this ZIP.</p>
+<h2>11. Host the app</h2>
+<p>Open docs/HOSTING_INFINITYFREE.md for the full walkthrough. In order:</p>
+<ol>
+<li>Create a new empty MySQL database on InfinityFree and keep its exact credentials private.</li>
+<li>Run <code>php artisan app:export-mysql</code>. Import database/exports/tsa4-private.sql into that new database through phpMyAdmin. The export contains account password hashes; do not upload it to GitHub or public/.</li>
+<li>Run the production preparation below locally:</li>
+</ol>
+<pre><code class="language-powershell">composer install --no-dev
+composer dump-autoload --no-dev
+php artisan optimize:clear
+php tools/package.php hosting
+php artisan key:generate --show
+</code></pre>
+<ol start="4">
+<li>Open the new tsa4-hosting-... output folder. Its .env is a separate placeholder hosting configuration. Fill APP_KEY with the complete generated base64 key, APP_URL/ASSET_URL with the active domain, and DB_HOST/DB_DATABASE/DB_USERNAME/DB_PASSWORD with the host&#39;s MySQL values. Keep APP_DEBUG=false, MAIL_MAILER=log, LOG_LEVEL=debug and file-based session/cache. Set up HTTPS before using the template&#39;s secure cookies.</li>
+<li>Upload the output folder&#39;s root .htaccess FIRST into the domain&#39;s htdocs using FTP. Then upload all CONTENTS of the hosting folder, including vendor and .env, preserving public/.htaccess. Check failed transfers. The hosting folder itself must not become an extra subfolder of htdocs.</li>
+<li>Test public pages, login, CRUD, a done transition and unchanged-done update on the hosted domain. Notifications should record one new entry. Privately inspect the server log for the generated message.</li>
+<li>Verify requests for /.env and /storage/logs/laravel.log never display their contents. Fix routing before sharing if they are readable.</li>
+<li>Save the hosted URL and screenshots. Restore local test dependencies with <code>composer install</code> after production preparation.</li>
+</ol>
+<p>GitHub is the source link; InfinityFree is the running application link. The local 127.0.0.1 address is only accessible on your PC.</p>
+<h2>12. Keep your backup and submit</h2>
+<p>Save the project folder, the original ZIP, evidence pictures, repository URL and hosted URL to your own storage. Keep .env, SQLite and private SQL backups private. GitHub source excludes these files.</p>
+<p>Submit your raw-source GitHub link and live hosted application link. Check the hosted code matches the repository. Your prof can register their own account and test the shared board; do not publish a personal password.</p>
+</main><script>document.querySelectorAll('pre').forEach(pre=>{const button=document.createElement('button');button.type='button';button.textContent='Copy';button.onclick=async()=>{const text=pre.querySelector('code').textContent;try{await navigator.clipboard.writeText(text);button.textContent='Copied'}catch{const range=document.createRange();range.selectNodeContents(pre.querySelector('code'));const s=window.getSelection();s.removeAllRanges();s.addRange(range);button.textContent='Press Ctrl+C'}};pre.appendChild(button)});</script></body></html>

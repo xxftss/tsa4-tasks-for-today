@@ -1,0 +1,192 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>README</title><style>:root{--ink:#192538;--blue:#284da4;--line:#dde4ef}*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:var(--ink);font:16px/1.7 'Segoe UI',Arial,sans-serif}main{max-width:940px;margin:30px auto;padding:38px 46px;background:white;border:1px solid var(--line);border-radius:12px}h1{font-size:34px;line-height:1.2;margin-top:0}h2{margin:40px 0 14px;font-size:24px;border-top:1px solid var(--line);padding-top:25px;scroll-margin-top:20px}h3{font-size:19px}a{color:var(--blue)}code{font:13px Consolas,monospace;background:#eef2f8;padding:2px 4px;border-radius:3px;overflow-wrap:anywhere}pre{position:relative;background:#192538;color:#edf3ff;padding:45px 18px 18px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.7}pre code{background:none;padding:0;color:inherit}button{position:absolute;right:10px;top:9px;color:white;background:#334b70;border:1px solid #657da0;border-radius:4px;padding:5px 10px;cursor:pointer}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px;border:1px solid var(--line);text-align:left;vertical-align:top}th{background:#eef2f8}li{margin:6px 0}blockquote{margin-left:0;padding-left:18px;border-left:3px solid var(--line)}.label{font-size:11px;letter-spacing:2px;color:#65758d;font-weight:bold}nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:25px;font-size:13px}@media(max-width:650px){main{margin:12px;padding:24px 18px}h1{font-size:28px}h2{font-size:22px}table{display:block;overflow:auto}}@media print{body,main{background:white}main{border:0;padding:0;margin:0;max-width:none}button,nav{display:none}pre{background:#eee;color:black;padding:12px;font-size:10px}h2{break-after:avoid}a{color:black}}</style></head><body><main><p class="label">IT0049 · TSA4 · WINDOWS POWERSHELL</p><nav><a href="START_HERE.html">Start here</a><a href="README.html">Project README</a><a href="docs/GITHUB.html">GitHub</a><a href="docs/HOSTING_INFINITYFREE.html">Hosting</a><a href="docs/SCREENSHOTS.html">Screenshots</a></nav><h1>Tasks for Today</h1>
+<p>IT0049 TSA4: a Laravel application with a public task board, full task CRUD, Breeze authentication, archival deletion, and automatic completion emails.</p>
+<h2>Requirements</h2>
+<p>PHP 8.2–8.5, Composer 2, and the standard Laravel extensions including PDO SQLite for local work and PDO MySQL for hosting. Laravel 12 is used for compatibility with the PHP 8.2 XAMPP installation used earlier. Node/npm is unnecessary for the supplied plain CSS and JavaScript views.</p>
+<h2>Install and run</h2>
+<p>Open PowerShell in the extracted project directory containing <code>artisan</code> and <code>composer.json</code>:</p>
+<pre><code class="language-powershell">php tools/check-requirements.php
+composer install
+php tools/setup.php
+php artisan test
+php artisan serve --host=127.0.0.1 --port=8000
+</code></pre>
+<p>Open <code>http://127.0.0.1:8000</code>.</p>
+<p><code>setup.php</code> creates <code>.env</code> if missing, installs the official Breeze authentication backend from the Composer package&#39;s Blade stubs, creates the local SQLite file, generates a key if missing, and migrates/seeds the database. It keeps the custom application views and routes. It preserves existing auth files, database records and the application key on repeat runs. Use this setup only locally before making a separate hosting copy.</p>
+<p>The first Composer installation resolves dependencies and generates <code>composer.lock</code>; commit that file along with the installed Breeze controllers, LoginRequest, routes/auth.php, license and scaffold metadata. The GitHub packaging helper checks that these generated source files exist. On a clone of the finished repository, Composer uses the committed lock file.</p>
+<p>No account has a published/default password. Click <strong>Create an account</strong> to register your own account, or let the assessor register one. The initial seed contains three fictional tasks: Buy groceries, Submit report, and Fix login bug.</p>
+<p>The authoring environment had no PHP executable or unrestricted dependency download access. Static structural checks were performed; the included 22 Laravel feature tests still need to be run on your PC. A test pass is not claimed until that command succeeds. See <code>START_HERE.html</code> for beginner setup, screenshot instructions, GitHub upload and hosting.</p>
+<h2>Pages and permissions</h2>
+<table>
+<thead>
+<tr>
+<th>Page/action</th>
+<th>Access</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Welcome <code>/</code>, Task List <code>/tasks</code>, task details <code>/tasks/{task}</code>, Profile <code>/profile</code>, About <code>/about</code></td>
+<td>Public</td>
+</tr>
+<tr>
+<td>Registration, login and password-reset forms</td>
+<td>Guest authentication pages</td>
+</tr>
+<tr>
+<td>Create, store, edit, update, archive</td>
+<td>Logged-in users only</td>
+</tr>
+<tr>
+<td>Completion history <code>/notifications</code> and email previews</td>
+<td>Logged-in users only</td>
+</tr>
+<tr>
+<td>Logout</td>
+<td>Authenticated POST with CSRF token</td>
+</tr>
+</tbody></table>
+<p>The board is shared: the assignment restricts management to authenticated users rather than specifying task ownership or roles. Profile is a public student/project page; it does not expose account email addresses. Set <code>STUDENT_NAME</code> and <code>STUDENT_SECTION</code> in <code>.env</code> to personalize it.</p>
+<h2>Task data and validation</h2>
+<p>Each task has an ID, title, optional description, status (<code>pending</code> or <code>done</code>), <code>is_archived</code>, and timestamps. The title must be a single line between 3 and 255 characters. Descriptions can contain up to 2,000 characters. Both create and update use a Form Request. Forms keep submitted text after validation failure and display field-level errors.</p>
+<p>Archive uses <code>DELETE /tasks/{task}</code> to set <code>is_archived=true</code>; it never calls a physical delete. Archived tasks disappear from public queries and cannot be viewed or edited through the task routes. The app does not use Laravel&#39;s <code>deleted_at</code> convention instead of the required flag.</p>
+<p>Only TSA4&#39;s handout was supplied for this build. The earlier task foundation is reconstructed with the three example task titles shown in the conversation; adjust the seed/UI if your separate TSA2/TSA3 handout specifies additional records or fields.</p>
+<h2>Breeze authentication</h2>
+<p><code>laravel/breeze</code> is a development dependency. <code>tools/setup.php</code> copies its official files from <code>vendor/laravel/breeze/stubs/default</code> into:</p>
+<ul>
+<li><code>app/Http/Controllers/Auth/</code></li>
+<li><code>app/Http/Requests/Auth/LoginRequest.php</code></li>
+<li><code>routes/auth.php</code></li>
+</ul>
+<p>These are the same backend stubs supplied by Breeze&#39;s Blade stack. The app supplies its own Blade auth views and stylesheet, rather than generating Tailwind/Vite views. No <code>breeze:install</code> command is necessary afterward; it would overwrite the custom routes/views.</p>
+<p>The generated backend provides hashing, session regeneration, login throttling, registration, logout, password reset and confirmation. Its source and license are included in the finished GitHub copy. <code>docs/breeze-scaffold.json</code> records the installed package version and file hashes. Existing files are preserved on repeat setup runs, with any difference from the installed stubs recorded in that manifest. Registration does not require email verification to manage tasks.</p>
+<h2>Completion email behavior</h2>
+<p>Set these values in <code>.env</code>:</p>
+<pre><code class="language-dotenv">MAIL_MAILER=log
+LOG_CHANNEL=single
+LOG_LEVEL=debug
+MAIL_FROM_ADDRESS=tasks@example.test
+MAIL_FROM_NAME=&quot;Tasks for Today&quot;
+TASK_COMPLETED_RECIPIENT=teacher@example.test
+</code></pre>
+<p>Then run <code>php artisan optimize:clear</code> after changing configuration.</p>
+<p><code>UpdateTask</code> re-reads the task under a database row lock inside a transaction. If the saved status changes from pending to done, it calls:</p>
+<pre><code class="language-php">Mail::to($recipient)-&gt;send(new TaskCompleted(...));
+</code></pre>
+<p>The Mailable renders <code>resources/views/emails/task-completed.blade.php</code>. A successful generation creates a snapshot in <code>task_completions</code> for the authenticated Notifications page. Log mode writes the generated message to <code>storage/logs/laravel.log</code>; it does not deliver to a real inbox. Keep <code>LOG_LEVEL=debug</code> when demonstrating the log mail driver, and keep that log private.</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Completion email</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Pending → done during update</td>
+<td>One</td>
+</tr>
+<tr>
+<td>Done → done, including title/description edits</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Pending → pending</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Done → pending</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Reopen to pending, then complete again</td>
+<td>One for the new completion transition</td>
+</tr>
+<tr>
+<td>Create a task already done</td>
+<td>None; the required trigger is the update action</td>
+</tr>
+<tr>
+<td>Archive any task</td>
+<td>None</td>
+</tr>
+</tbody></table>
+<p>If mail generation fails, the task update rolls back and the form shows an error. Tests cover a stale route-bound model so a repeated successful update does not mistake an already-done task for pending. This synchronous design follows the coursework; no queue worker is needed.</p>
+<p>For an optional safe SMTP sandbox, set <code>MAIL_MAILER=smtp</code> and fill the provider&#39;s SMTP host, port, credentials and scheme (<code>smtp</code> or <code>smtps</code> as instructed by that service). Use the provider&#39;s test mailbox and run <code>php artisan optimize:clear</code>. Keep credentials out of GitHub. The log driver already satisfies the handout and avoids depending on an external inbox.</p>
+<p>Password reset/verification notifications also use the configured mailer. In log mode their links appear only in the private application log; don&#39;t put those links into screenshots or expose the log through the web root.</p>
+<h2>Verification</h2>
+<p>Run <code>php artisan test</code>. The 22 feature tests cover:</p>
+<ul>
+<li>Public access and guest restrictions on GET/POST/PUT/PATCH/DELETE management routes.</li>
+<li>Required fields, bounds, status validation, prefilled forms and old input.</li>
+<li>Creation, update and preserved archival records.</li>
+<li>Pending-to-done mail, recipient, unchanged-done edits, reopening, creation without update mail, stale models, and rollback on mail failure.</li>
+<li>Protected email history and escaped email content.</li>
+<li>Registration, hashed passwords, duplicate accounts, login/logout and password reset.</li>
+<li>MySQL export text quoting and omission of password-reset tokens.</li>
+</ul>
+<p>The tests force an in-memory SQLite database and fake mail; they do not email an actual inbox. Also complete the manual email/log and hosted checks in the guide.</p>
+<h2>GitHub submission</h2>
+<p>After local setup and tests:</p>
+<pre><code class="language-powershell">php tools/package.php github
+</code></pre>
+<p>A sibling <code>tsa4-github-&lt;timestamp&gt;</code> folder contains <code>raw-source</code> and <code>browser-batches/Batch-01</code>, etc. Upload the <strong>contents</strong> of each batch to the repository root, preserving relative paths. Each batch has at most 80 files. Do not upload the enclosing Batch folder or just the ZIP.</p>
+<p>Alternatively use Git in this project root. <code>.gitignore</code> excludes dependencies, real environment files, SQLite, private SQL, caches and logs. Include migrations, seeders, the generated auth source and composer.lock. Review staged paths before committing. See <code>docs/GITHUB.md</code>.</p>
+<h2>Hosting and submission</h2>
+<p>The handout requests both a GitHub repository URL and a live hosted URL. GitHub Pages cannot execute this PHP application. See <code>docs/HOSTING_INFINITYFREE.md</code> for the host-specific steps and templates.</p>
+<pre><code class="language-powershell">php artisan app:export-mysql
+composer install --no-dev
+composer dump-autoload --no-dev
+php artisan optimize:clear
+php tools/package.php hosting
+</code></pre>
+<p>The SQL export is private, includes account password hashes, and is for one initial import into a new empty MySQL database. Don&#39;t publish it or place it in <code>public</code>. Migration and seeder source files satisfy the GitHub database submission requirement.</p>
+<p>The hosting package includes production <code>vendor</code> and a placeholder host-only <code>.env</code>, but excludes private local databases, exports and logs. Configure that host-only environment, then upload the root rewrite file first and the package contents into the domain&#39;s htdocs. Preserve public/.htaccess. Keep APP_DEBUG=false. With log mail, the authenticated Notifications page makes the completion flow demonstrable; privately check the generated email in the server log as well.</p>
+<p>Restore development tools locally with <code>composer install</code> after preparing production dependencies. Back up your local <code>.env</code>, SQLite data and screenshots privately before changing computers.</p>
+<h2>Main implementation files</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>routes/web.php</code></td>
+<td>Public pages and authenticated management routes</td>
+</tr>
+<tr>
+<td><code>app/Http/Requests/TaskRequest.php</code></td>
+<td>Shared create/update validation</td>
+</tr>
+<tr>
+<td><code>app/Http/Controllers/TaskController.php</code></td>
+<td>Task CRUD and archival actions</td>
+</tr>
+<tr>
+<td><code>app/Services/UpdateTask.php</code></td>
+<td>Status transition and mail call</td>
+</tr>
+<tr>
+<td><code>app/Mail/TaskCompleted.php</code></td>
+<td>Completion Mailable</td>
+</tr>
+<tr>
+<td><code>resources/views/emails/task-completed.blade.php</code></td>
+<td>Escaped email view</td>
+</tr>
+<tr>
+<td><code>app/Models/Task.php</code></td>
+<td>Eloquent model and active scope</td>
+</tr>
+<tr>
+<td><code>database/migrations</code> and <code>database/seeders</code></td>
+<td>Portable schema and starter data</td>
+</tr>
+</tbody></table>
+<h2>References</h2>
+<ul>
+<li><a href="https://laravel.com/docs/12.x/releases">Laravel 12 release requirements</a></li>
+<li><a href="https://github.com/laravel/breeze">Official Laravel Breeze package and stubs</a></li>
+<li><a href="https://laravel.com/docs/12.x/mail">Laravel mail and log transport</a></li>
+<li><a href="https://laravel.com/docs/12.x/validation">Laravel validation</a></li>
+<li><a href="https://forum.infinityfree.com/t/how-to-install-a-laravel-site-on-infinityfree/118578">InfinityFree Laravel setup</a></li>
+</ul>
+</main><script>document.querySelectorAll('pre').forEach(pre=>{const button=document.createElement('button');button.type='button';button.textContent='Copy';button.onclick=async()=>{const text=pre.querySelector('code').textContent;try{await navigator.clipboard.writeText(text);button.textContent='Copied'}catch{const range=document.createRange();range.selectNodeContents(pre.querySelector('code'));const s=window.getSelection();s.removeAllRanges();s.addRange(range);button.textContent='Press Ctrl+C'}};pre.appendChild(button)});</script></body></html>

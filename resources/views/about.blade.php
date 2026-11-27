@@ -1,0 +1,5 @@
+@extends('layouts.app')
+@section('title', 'About')
+@section('content')
+<div class="page-heading"><div><p class="eyebrow">ABOUT THIS PROJECT</p><h1>A place to keep moving<span class="dot">.</span></h1><p>Tasks for Today Management System</p></div></div><section class="panel reading"><h2>Small tasks. Clear progress.</h2><p>This application keeps a shared list of tasks, their details, and their progress. Visitors can browse the board. Registered users can create tasks, make changes, and archive records that no longer need to appear.</p><h2>A note when the work is done</h2><p>When an existing pending task is changed to done, a completion email is generated for the configured recipient. Saving that same task again as done does not send another email. Signed-in users can review completion notifications from the navigation.</p><h2>Built for IT0049</h2><p>TSA4 demonstrates Laravel MVC, validated forms, Breeze authentication, database-backed CRUD, archiving, and automatic email notifications. This is a shared coursework board: every signed-in user can manage the shared task records.</p></section>
+@endsection
